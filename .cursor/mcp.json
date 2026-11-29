@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "hedgefund": {
+      "command": "node",
+      "args": ["c:\\Users\\itayo\\Documents\\GitHub\\Hedgefund\\server\\dist\\index.js"]
+    }
+  }
+}

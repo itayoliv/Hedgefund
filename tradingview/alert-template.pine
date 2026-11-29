@@ -1,0 +1,61 @@
+//@version=5
+// Hedge fund alert feed.
+//
+// Purpose: TradingView watches the chart and tells Manager when something
+// worth a look happens. The alert is an invitation to run the pipeline, never
+// a trade signal. Nothing here places an order.
+//
+// Setup:
+//   1. Open a chart for a ticker in the fund universe.
+//   2. Pine Editor, paste this, Add to chart.
+//   3. Create Alert, Condition = this script, "Any alert() function call".
+//   4. Webhook URL = the URL of your Grok Bot webhook routine.
+//   5. Message = leave empty: the script sends its own JSON.
+indicator("Hedge fund alert feed", overlay = true)
+
+fastLength   = input.int(20, "Fast moving average")
+slowLength   = input.int(50, "Slow moving average")
+breakoutBars = input.int(20, "Breakout lookback")
+rsiLength    = input.int(14, "RSI length")
+volumeFactor = input.float(2.0, "Volume spike, multiple of average", step = 0.5)
+
+fast = ta.sma(close, fastLength)
+slow = ta.sma(close, slowLength)
+rsiValue = ta.rsi(close, rsiLength)
+atrValue = ta.atr(14)
+averageVolume = ta.sma(volume, 20)
+
+priorHigh = ta.highest(high[1], breakoutBars)
+priorLow  = ta.lowest(low[1], breakoutBars)
+
+crossUp     = ta.crossover(fast, slow)
+crossDown   = ta.crossunder(fast, slow)
+breakout    = close > priorHigh and close[1] <= priorHigh
+breakdown   = close < priorLow and close[1] >= priorLow
+volumeSpike = volume > averageVolume * volumeFactor
+oversold    = ta.crossover(rsiValue, 35)
+
+plot(fast, "Fast", color.new(color.blue, 0))
+plot(slow, "Slow", color.new(color.orange, 0))
+
+setup = crossUp ? "moving average cross up" :
+        crossDown ? "moving average cross down" :
+        breakout ? "breakout above the " + str.tostring(breakoutBars) + " bar high" :
+        breakdown ? "breakdown below the " + str.tostring(breakoutBars) + " bar low" :
+        oversold ? "RSI recovering from oversold" :
+        volumeSpike ? "volume spike" : ""
+
+// One JSON object per alert. Manager reads these fields, then verifies every
+// one of them with its own tools before acting on anything.
+if setup != ""
+    payload = '{"source":"tradingview"' +
+              ',"symbol":"'    + syminfo.ticker + '"' +
+              ',"setup":"'     + setup + '"' +
+              ',"timeframe":"' + timeframe.period + '"' +
+              ',"price":'      + str.tostring(close, "#.##") +
+              ',"rsi":'        + str.tostring(rsiValue, "#.##") +
+              ',"atr":'        + str.tostring(atrValue, "#.##") +
+              ',"volumeVsAverage":' + str.tostring(averageVolume > 0 ? volume / averageVolume : 0, "#.##") +
+              ',"barTime":"'   + str.format_time(time, "yyyy-MM-dd'T'HH:mm:ssZ", "UTC") + '"' +
+              ',"note":"Alert only. Verify with the hedgefund tools before any decision."}'
+    alert(payload, alert.freq_once_per_bar_close)

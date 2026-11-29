@@ -1,0 +1,8 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "hedgefund",
+  "description": "One-person hedge fund toolkit: Alpaca paper market data and trading behind a hard approval gate, technical analysis computed in code, deterministic backtests, and an Obsidian corporate brain.",
+  "version": "0.1.0",
+  "author": { "name": "itayo" },
+  "keywords": ["trading", "alpaca", "research", "backtest", "obsidian"]
+}

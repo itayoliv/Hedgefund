@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.log
+
+# Secrets never belong in the repo
+.env
+.env.*
+!.env.example
+
+# Order proposals and daily counters: local runtime state
+server/.state/
+
+# Obsidian workspace state (the notes themselves are committed)
+brain/.obsidian/workspace.json
+brain/.obsidian/workspace-mobile.json
+brain/.trash/

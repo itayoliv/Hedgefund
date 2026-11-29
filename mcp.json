@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "hedgefund": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["server/dist/index.js"],
+      "env": {
+        "ALPACA_KEY_ID": "${ALPACA_KEY_ID}",
+        "ALPACA_SECRET_KEY": "${ALPACA_SECRET_KEY}",
+        "TELEGRAM_BOT_TOKEN": "${TELEGRAM_BOT_TOKEN}",
+        "TELEGRAM_CHAT_ID": "${TELEGRAM_CHAT_ID}"
+      }
+    }
+  }
+}
